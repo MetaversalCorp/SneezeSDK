@@ -293,9 +293,13 @@ enum eSNEEZE_ABI_METHOD_FABRIC
    kSNEEZE_ABI_METHOD_FABRIC_NODE_CLOSE                  =  6,
 };
 
+// Methods 1-8 are the original setters. Their numbers stay so a module built
+// against them keeps working. The guest SDKs still expose the original names
+// (Position, Scale, and the rest) and mark those names scheduled for removal.
+// Position_Set, Scale_Set, and the other _Set names call these same numbers.
 enum eSNEEZE_ABI_METHOD_NODE
 {
-   kSNEEZE_ABI_METHOD_NODE_POSITION                      =  1,
+   kSNEEZE_ABI_METHOD_NODE_POSITION                      =  1,   // original setter; SDK name Position is scheduled for removal
    kSNEEZE_ABI_METHOD_NODE_ROTATION                      =  2,
    kSNEEZE_ABI_METHOD_NODE_SCALE                         =  3,
    kSNEEZE_ABI_METHOD_NODE_SCALE_AXES                    =  4,
@@ -304,6 +308,14 @@ enum eSNEEZE_ABI_METHOD_NODE
    kSNEEZE_ABI_METHOD_NODE_RESOURCE                      =  7,
    kSNEEZE_ABI_METHOD_NODE_PANEL                         =  8,
    kSNEEZE_ABI_METHOD_NODE_MODEL                         =  9,   // (u64 qwComposed, i32 nBytesOffset, i32 nBytesLen) glTF/GLB bytes
+   kSNEEZE_ABI_METHOD_NODE_POSITION_GET                  = 10,   // (u64 qwComposed, i32 nOutOffset, i32 nOutLen) -> size  3 x f64
+   kSNEEZE_ABI_METHOD_NODE_ROTATION_GET                  = 11,   // (u64 qwComposed, i32 nOutOffset, i32 nOutLen) -> size  4 x f64
+   kSNEEZE_ABI_METHOD_NODE_SCALE_GET                     = 12,   // (u64 qwComposed, i32 nOutOffset, i32 nOutLen) -> size  1 x f64
+   kSNEEZE_ABI_METHOD_NODE_SCALE_AXES_GET                = 13,   // (u64 qwComposed, i32 nOutOffset, i32 nOutLen) -> size  3 x f64
+   kSNEEZE_ABI_METHOD_NODE_BOUND_GET                     = 14,   // (u64 qwComposed, i32 nOutOffset, i32 nOutLen) -> size  3 x f64
+   kSNEEZE_ABI_METHOD_NODE_NAME_GET                      = 15,   // (u64 qwComposed, i32 nOutOffset, i32 nOutLen) -> size  UTF-8
+   kSNEEZE_ABI_METHOD_NODE_RESOURCE_GET                  = 16,   // (u64 qwComposed, i32 nOutOffset, i32 nOutLen) -> size  UTF-8
+   kSNEEZE_ABI_METHOD_NODE_PANEL_GET                     = 17,   // (u64 qwComposed, i32 nOutOffset, i32 nOutLen) -> size  UTF-8
 };
 
 // CHRONO is the wall clock and the civil (calendar) logic for a MOMENT. The
@@ -650,6 +662,9 @@ SNEEZE_ABI_MOMENT, *PSNEEZE_ABI_MOMENT;
 //     NODE_CLOSE         : (u64 qwComposed)                               -> 0/1
 //
 //   NODE (u64 qwComposed, then...)
+//   POSITION through PANEL are the original setter numbers. Already-built
+//   modules keep calling them. The SDK names without _Set are scheduled for
+//   removal; the _Set names call these same numbers.
 //     POSITION   : (f64 dX, f64 dY, f64 dZ)
 //     ROTATION   : (f64 dX, f64 dY, f64 dZ, f64 dW)   (quaternion)
 //     SCALE      : (f64 dScale)
@@ -659,6 +674,18 @@ SNEEZE_ABI_MOMENT, *PSNEEZE_ABI_MOMENT;
 //     RESOURCE   : (i32 nUrlOffset, i32 nUrlLen)
 //     PANEL      : (i32 nRmlOffset, i32 nRmlLen)
 //     MODEL      : (i32 nBytesOffset, i32 nBytesLen)              glTF or GLB bytes, loaded as this node's mesh
+//   NODE reads. Same out-buffer contract as DATA GET: Call returns the full
+//   byte size, writing min(size, nOutLen). nOutLen == 0 queries the size.
+//   A missing node returns 0. SCALE_GET is d3Scale[0] (the uniform factor
+//   Scale writes onto every axis). SCALE_AXES_GET is the stored vector.
+//     POSITION_GET   : (i32 nOutOffset, i32 nOutLen) -> size   3 x f64
+//     ROTATION_GET   : (i32 nOutOffset, i32 nOutLen) -> size   4 x f64 x,y,z,w
+//     SCALE_GET      : (i32 nOutOffset, i32 nOutLen) -> size   1 x f64
+//     SCALE_AXES_GET : (i32 nOutOffset, i32 nOutLen) -> size   3 x f64
+//     BOUND_GET      : (i32 nOutOffset, i32 nOutLen) -> size   3 x f64
+//     NAME_GET       : (i32 nOutOffset, i32 nOutLen) -> size   UTF-8
+//     RESOURCE_GET   : (i32 nOutOffset, i32 nOutLen) -> size   UTF-8 reference
+//     PANEL_GET      : (i32 nOutOffset, i32 nOutLen) -> size   UTF-8 RML source
 //
 //   CHRONO (u64 twFabricIx, then...)  host owns all civil logic; MOMENT is filled out
 //     TIME   : ()                                                    -> i64 tm (1/64 s, 1601, UTC)
@@ -778,8 +805,10 @@ SNEEZE_ABI_MOMENT, *PSNEEZE_ABI_MOMENT;
 // Error/Free; Viewport_Position_Get/Set, Viewport_Rotation_Get/Set;
 // Fabric_Node_Map_Service/Map_Service_Ex/Map_Data/Root/Open/Close (the node-tree
 // API); Scene_Node_Root/Map_Data/Open/Close (DEPRECATED), Scene_Ambient_Get/Set,
-// Scene_Directional_Get/Set, Scene_Background_Get/Set; Services_Has/Get; Node_Position/
-// Rotation/Scale/Scale_Axes/Bound/Name/Resource/Panel. Every call takes the
+// Scene_Directional_Get/Set, Scene_Background_Get/Set; Services_Has/Get; Node_Position_Set/
+// Rotation_Set/Scale_Set/Scale_Axes_Set/Bound_Set/Name_Set/Resource_Set/Panel_Set.
+// Node_Position/Rotation/Scale/Scale_Axes/Bound/Name/Resource/Panel remain and are
+// scheduled for removal. Every call takes the
 // HOST* handle first; node methods also take HNODE; builders take HMAPOBJECT.
 // ---------------------------------------------------------------------------
 
