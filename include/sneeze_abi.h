@@ -530,7 +530,7 @@ SNEEZE_ABI_MAPOBJECT, *PSNEEZE_ABI_MAPOBJECT;
 #define SNEEZE_ABI_MAPOBJECT_SIZE      528
 
 // ---------------------------------------------------------------------------
-// SNEEZE_ABI_MAP_SERVICE - the 592-byte binary wire struct for a map-service
+// SNEEZE_ABI_MAP_SERVICE - the 848(592)-byte binary wire struct for a map-service
 // connection. Like MAPOBJECT it stays raw binary (not field-serialized) and
 // flows guest -> host by (offset, length): the guest fills it (from its own
 // knowledge, or from Services_Get(name) which it parses) and hands it to
@@ -551,11 +551,14 @@ typedef struct tagSNEEZE_ABI_MAP_SERVICE
    uint8_t                                                  abReserved[5];
    uint16_t                                                 wClass;
    uint64_t                                                 twObjectIx;
+
+   char                                                     sConnectAuth[256];
 }
 SNEEZE_ABI_MAP_SERVICE, *PSNEEZE_ABI_MAP_SERVICE;
 #pragma pack(pop)
 
-#define SNEEZE_ABI_MAP_SERVICE_SIZE    592
+//#define SNEEZE_ABI_MAP_SERVICE_SIZE    592
+#define SNEEZE_ABI_MAP_SERVICE_SIZE    848
 
 // ---------------------------------------------------------------------------
 // SNEEZE_ABI_MOMENT - the guest-resident wall-clock value (CHRONO's MOMENT).
